@@ -198,23 +198,20 @@ export function createHydrationFunctions(
         }
         break
       case VComment:
-        if (isTemplateNode(node)) {
-          nextNode = nextSibling(node)
-          // wrapped <transition appear>
-          // replace <template> node with inner child
-          replaceNode(
-            (vnode.el = node.content.firstChild!),
-            node,
-            parentComponent,
-          )
-        } else if (domType !== DOMNodeTypes.COMMENT || isFragmentStart) {
+        if (domType !== DOMNodeTypes.COMMENT || isFragmentStart) {
           nextNode = onMismatch()
         } else {
           nextNode = nextSibling(node)
         }
         break
       case Static:
-        if (isFragmentStart) {
+        if (isTemplateNode(node)) {
+          // wrapped <transition appear>
+          // replace <template> node with inner child
+          node = unwrapTemplateNode(node, parentComponent)
+          vnode.el = node
+          domType = node.nodeType
+        } else if (isFragmentStart) {
           // entire template is static but SSRed as a fragment
           node = nextSibling(node)!
           domType = node.nodeType
@@ -809,6 +806,15 @@ export function createHydrationFunctions(
       }
       parent = parent.parent
     }
+  }
+
+  const unwrapTemplateNode = (
+    node: HTMLTemplateElement,
+    parentComponent: ComponentInternalInstance | null,
+  ): Node => {
+    const content = node.content.firstChild!
+    replaceNode(content, node, parentComponent)
+    return content
   }
 
   const isTemplateNode = (node: Node): node is HTMLTemplateElement => {
