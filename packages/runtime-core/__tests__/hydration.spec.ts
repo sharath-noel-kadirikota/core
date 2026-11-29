@@ -3228,6 +3228,23 @@ describe('SSR hydration', () => {
     expect(`mismatch`).not.toHaveBeenWarned()
   })
 
+  test('transition appear with static child', () => {
+    const { vnode, container } = mountWithHydration(
+      `<template><div>foo</div></template>`,
+      () =>
+        h(
+          Transition,
+          { appear: true },
+          {
+            default: () => createStaticVNode(`<div>foo</div>`, 1),
+          },
+        ),
+    )
+    expect(container.innerHTML).toBe('<div>foo</div>')
+    expect(vnode.el).toBe(container.firstChild)
+    expect(`mismatch`).not.toHaveBeenWarned()
+  })
+
   test('transition appear work with pre-existing class', () => {
     const { vnode, container } = mountWithHydration(
       `<template><div class="foo">foo</div></template>`,
